@@ -5,6 +5,7 @@ const { formatBookLine } = require('./helpers');
 const { handleBorrow } = require('./commands/borrow');
 const { handleReturn } = require('./commands/return');
 const { handleOverdue } = require('./commands/overdue');
+const { handleSearch } = require('./commands/search');
 
 const USAGE = [
   'Cách dùng:',
@@ -12,6 +13,7 @@ const USAGE = [
   '  node src/app.js borrow <mã sách> <mã bạn đọc>   tạo phiếu mượn, hạn trả sau 14 ngày',
   '  node src/app.js return <mã phiếu>               trả sách',
   '  node src/app.js overdue                         phiếu quá hạn chưa trả',
+  '  node src/app.js search <từ khóa>                tìm sách theo tên hoặc tác giả',
 ];
 
 // Chạy một lệnh. params: mảng chữ sau "node src/app.js", ví dụ ['borrow', 'S03', 'BD05'].
@@ -34,6 +36,9 @@ function run(params) {
   }
   if (command === 'overdue') {
     return handleOverdue();
+  }
+  if (command === 'search') {
+    return handleSearch(params.slice(1));
   }
   return { code: 1, errors: USAGE };
 }
