@@ -1,7 +1,12 @@
 // Xử lý lệnh borrow <mã sách> <mã bạn đọc>.
 const { readData, writeData } = require('../store');
 const { today, addDays, formatDate } = require('../dates');
-const { normalizeCode } = require('../helpers');
+const {
+  normalizeCode,
+  countAvailableCopies,
+  getActiveLoansByReader,
+  hasOverdueLoan,
+} = require('../helpers');
 
 function nextLoanCode(loans) {
   const maxNum = loans.reduce((max, loan) => {
@@ -36,6 +41,24 @@ function handleBorrow(args) {
   }
 
   const borrowDate = today();
+  if (hasOverdueLoan(loans, reader.code, borrowDate)) {
+    return {
+      code: 1,
+      errors: [`${reader.code} có sách quá hạn, cần trả trước khi mượn`],
+    };
+  }
+
+  if (getActiveLoansByReader(loans, reader.code).length >= 3) {
+    return {
+      code: 1,
+      errors: [`${reader.code} đang mượn 3 cuốn, không mượn thêm được`],
+    };
+  }
+
+  if (countAvailableCopies(book, loans) <= 0) {
+    return { code: 1, errors: [`Sách ${book.code} đã hết bản`] };
+  }
+
   const dueDate = addDays(borrowDate, 14);
   const code = nextLoanCode(loans);
   loans.push({
